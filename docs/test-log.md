@@ -1,0 +1,17 @@
+# Test log
+
+Results are recorded only after a test has actually been run. Evidence is a screenshot file in `docs/screenshots/` or a note on what was checked.
+
+| # | Test | Expected result | Result | Evidence |
+|---|---|---|---|---|
+| 1 | Send `[REQ-1001] Printer not working` | One task, logged as Created | Not run | |
+| 2 | Send the same email again | Still one task, logged as Duplicate | Not run | |
+| 3 | Reply with `RE: [REQ-1001] Printer not working` | Still one task, logged as Duplicate | Not run | |
+| 4 | Send `REQ help please` | No task, logged as Needs review | Not run | |
+| 5 | Send `[REQ-12345] Too many digits` | No task, logged as Needs review | Not run | |
+| 6 | In the create task step, temporarily enter `DoesNotExist` as the list name, then send `[REQ-1002] Forced failure` | Alert received, run shows Failed, no task | Not run | |
+| 7 | Turn off `Email to Task` and run the health check | "Did not respond" alert received | Not run | |
+| 8 | Quickly send two emails with `[REQ-1003]` | Exactly one task | Not run | |
+| 9 | Open the lists with an account that has no access | Access denied | Not run | |
+
+After tests 6 and 7, restore the correct list, turn the flow back on and repeat test 1 with a new number.
