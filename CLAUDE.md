@@ -4,7 +4,7 @@ A Power Automate sample project by John Dave Cabutaje.
 
 **Goal:** One Outlook email creates one SharePoint task. A duplicate never creates a second task. A failed run always sends an alert.
 
-**Status:** Phase 0 done (trial renewal date still to fill in). Phase 1 next. Update this line as phases are finished.
+**Status:** Phase 0 done (on a Business Basic trial work account). Phase 1 next. Update this line as phases are finished.
 
 ---
 
@@ -54,7 +54,7 @@ flowchart TD
 ## Phase 0: Accounts and tools
 
 - [x] Microsoft 365 **work or business account** with Outlook, SharePoint, Teams and Power Automate. A personal Outlook.com account isn't enough.
-- [ ] If using a trial, write down the renewal date and price: `________`
+- [ ] If using a trial, write down the renewal date and price: `Microsoft 365 Business Basic trial, ends 21 January 2027, price after trial: ________`
 - [x] VS Code extension: **Power Platform Tools** (this installs the `pac` command)
 - [ ] Restart VS Code, then run `pac help` in its terminal
 - [x] Run `git init` in this folder
