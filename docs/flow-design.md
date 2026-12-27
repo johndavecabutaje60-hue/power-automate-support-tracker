@@ -1,3 +1,100 @@
-# Flow design
+﻿# Flow design
 
-Every step and expression of `Email to Task` and `Daily Health Check`. Filled in during Phases 2 to 4, as each step is built and checked in the designer.
+## `Email to Task`
+
+Automated cloud flow, built under **My flows**. Solutions aren't available: the Business Basic plan has no Dataverse, so Phase 5 uses the **Export > Package (.zip)** fallback.
+
+### Connections
+
+| Connector | Used for | Connection name |
+|---|---|---|
+| Office 365 Outlook | Trigger | `Outlook - Support Tracker` (authentication type: Office 365) |
+| SharePoint | Get items, Create item | Work account sign-in |
+| Microsoft Teams | Flow bot chat messages | Work account sign-in |
+
+### Trigger: When a new email arrives (V3)
+
+| Setting | Value |
+|---|---|
+| Folder | Inbox |
+| Subject Filter | `REQ` |
+| Include Attachments | No (default) |
+| Concurrency control | On, degree of parallelism 1 |
+
+### Steps
+
+```text
+When a new email arrives (V3)
+└─ Try (Scope)
+   ├─ SafeSubject      (Compose)
+   ├─ Candidate        (Compose)
+   ├─ RequestNumber    (Compose)
+   ├─ IsValid          (Compose)
+   ├─ RunLinkTry       (Compose)
+   └─ Valid number     (Condition: outputs('IsValid') is equal to true)
+      ├─ True
+      │  ├─ Get items  (SharePoint, SupportTasks, Top Count 1)
+      │  └─ IsNew      (Condition: empty(...) is equal to true)
+      │     ├─ True
+      │     │  ├─ Create task     (SharePoint Create item, SupportTasks)
+      │     │  ├─ Log created     (SharePoint Create item, RequestLog)
+      │     │  └─ Notify created  (Teams, Flow bot chat)
+      │     └─ False
+      │        └─ Log duplicate   (SharePoint Create item, RequestLog)
+      └─ False
+         ├─ Log needs review      (SharePoint Create item, RequestLog)
+         └─ Notify needs review   (Teams, Flow bot chat)
+```
+
+Step names can't contain `? < > % & \ /`. That's why the condition is `Valid number`, not `Valid number?`.
+
+### Expressions
+
+Every formula is entered with **fx** (the expression window), never pasted straight into a box. A working formula shows as a coloured token.
+
+| Step | Expression |
+|---|---|
+| SafeSubject | `concat(toUpper(coalesce(triggerOutputs()?['body/subject'], '')), ' REQ-???? ')` |
+| Candidate | `substring(outputs('SafeSubject'), indexOf(outputs('SafeSubject'), 'REQ-'), 9)` |
+| RequestNumber | `substring(outputs('Candidate'), 0, 8)` |
+| IsValid | `and(isInt(concat('1', substring(outputs('Candidate'), 4, 4), '1')), not(isInt(substring(outputs('Candidate'), 8, 1))))` |
+| RunLinkTry | `concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['tags']?['logicAppName'], '/runs/', workflow()?['run']?['name'])` |
+| Get items, Filter Query | `RequestNumber eq '` + RequestNumber Outputs + `'` |
+| IsNew, left side | `empty(outputs('Get_items')?['body/value'])` |
+| Create task, DueDate | `formatDateTime(addDays(utcNow(), 3), 'yyyy-MM-dd')` |
+
+`true` on the right side of both conditions is entered with **fx**, so it's the true/false value, not the word "true".
+
+### Values written
+
+**Create task (SupportTasks)**
+
+| Column | Value |
+|---|---|
+| Title | Subject |
+| RequestNumber | RequestNumber Outputs (the Compose step, not a field from Get items, which would add a For each loop) |
+| SenderEmail | From |
+| ReceivedAt | Received Time |
+| DueDate | Expression above |
+| TaskStatus | New |
+| MessageId | Internet Message Id |
+
+**RequestLog rows**
+
+| Step | Title | RequestNumber | Outcome | RunLink |
+|---|---|---|---|---|
+| Log created | `Task created` | RequestNumber Outputs | Created | RunLinkTry Outputs |
+| Log duplicate | `Duplicate, no new task` | RequestNumber Outputs | Duplicate | RunLinkTry Outputs |
+| Log needs review | `Check the subject line` | (empty) | Needs review | RunLinkTry Outputs |
+
+**Teams messages (Flow bot, chat with the flow owner)**
+
+| Step | Message |
+|---|---|
+| Notify created | `New task created: ` + RequestNumber Outputs + ` - ` + Create task's Link to item |
+| Notify needs review | `An email needs review. Check the request log.` |
+
+### Still to add
+
+- Phase 3: `Catch` scope (alert email, Failed log row, Terminate).
+- Phase 4: skip the Teams message for `REQ-0000` health check emails.

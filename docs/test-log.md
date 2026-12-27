@@ -4,7 +4,7 @@ Results are recorded only after a test has actually been run. Evidence is a scre
 
 | # | Test | Expected result | Result | Evidence |
 |---|---|---|---|---|
-| 1 | Send `[REQ-1001] Printer not working` | One task, logged as Created | Not run | |
+| 1 | Send `[REQ-1001] Printer not working` | One task, logged as Created | Passed (27 Dec 2026, after fixes) | User checked: one REQ-1001 task in SupportTasks, one Created row in RequestLog, Teams message with the task link. The first run logged Needs review because of a bug, now fixed. See troubleshooting. |
 | 2 | Send the same email again | Still one task, logged as Duplicate | Not run | |
 | 3 | Reply with `RE: [REQ-1001] Printer not working` | Still one task, logged as Duplicate | Not run | |
 | 4 | Send `REQ help please` | No task, logged as Needs review | Not run | |
