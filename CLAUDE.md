@@ -4,7 +4,7 @@ A Power Automate sample project by John Dave Cabutaje.
 
 **Goal:** One Outlook email creates one SharePoint task. A duplicate never creates a second task. A failed run always sends an alert.
 
-**Status:** Phases 0 to 4 done (both flows built under My flows, since Solutions aren't available; tests 1 to 7 passed; second-account access check moved to test 9). Phase 5 next. Update this line as phases are finished.
+**Status:** Phases 0 to 5 done (both flows built under My flows, since Solutions aren't available; exported as packages into src/flows with private details replaced; tests 1 to 7 passed; second-account access check moved to test 9). Phase 6 next: tests 8 and 9. Update this line as phases are finished.
 
 ---
 
