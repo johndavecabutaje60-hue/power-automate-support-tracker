@@ -66,6 +66,30 @@ All 9 planned tests passed, with fixes retested along the way. Full details are 
 
 Every problem found while building is written up with its cause and fix in [docs/build-issues.md](docs/build-issues.md). That includes five mistakes the tests missed, which were caught by reading the exported flow definition.
 
+## Screenshots
+
+Email addresses, message IDs and run links (which contain tenant IDs) are hidden.
+
+**The main flow, `Email to Task`**, from the trigger down to the Catch scope:
+
+![Email to Task flow steps](docs/screenshots/email-to-task-steps.png)
+
+**The daily health check:**
+
+![Daily Health Check flow steps](docs/screenshots/daily-health-check-steps.png)
+
+**SupportTasks**, one task per request number:
+
+![SupportTasks list](docs/screenshots/supporttasks-list.png)
+
+**RequestLog**, every email with its outcome. The oldest rows predate a fix and show the outcome in lowercase.
+
+![RequestLog list](docs/screenshots/requestlog-list.png)
+
+**An alert**, from test 7 with the main flow turned off:
+
+![Did not respond alert](docs/screenshots/alert-did-not-respond.png)
+
 ## What's in this repository
 
 | Path | Contents |
