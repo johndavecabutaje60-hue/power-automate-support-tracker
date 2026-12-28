@@ -1,17 +1,33 @@
 # Troubleshooting
 
-One-page guide. The full guide is written in Phase 7.
+One-page guide for whoever looks after the Support Request Tracker. For the problems found while it was being built, see [build-issues.md](build-issues.md).
 
-## Problems found and fixed
+## When something goes wrong
 
-| Problem | Cause | Fix |
-|---|---|---|
-| Phase 0: the Microsoft 365 admin center said the account doesn't have permission. | The browser was signed in with a personal Microsoft account on a Microsoft 365 Family plan. Home plans don't include SharePoint or business Power Automate, and personal accounts can no longer sign in to Power Automate cloud flows. | Signed up for a Microsoft 365 Business Basic trial, which creates a separate work account ending in `.onmicrosoft.com`. Use that account, in a private window if the personal account keeps signing in. Rechecked: the admin center, Power Automate, SharePoint and Teams all open with the work account. |
-| Phase 1: no "+ Create site" button on the SharePoint start page. | SharePoint's newer layout (Discover, Publish, Build in the left bar) moved site creation. | Click **Build**, then the **Site** card. Or, as an admin, use the SharePoint admin center: **Sites > Active sites > + Create**. |
-| Phase 1: the new task form said "You can't leave this blank" under SenderEmail. | SenderEmail had been set to required by mistake when the column was created. Only RequestNumber should be required. | Column header > **Column settings > Edit > More options**, turn off **Require that this column contains information**, then save. Rechecked: only RequestNumber shows a red \*. |
-| Phase 2: test email created nothing. The designer showed "Flow save failed … InvalidWorkflowRunActionName … invalid characters '?'". | The condition was named `Valid number?`. Step names can't contain `? < > % & \ /`, so every save after that failed, and the live flow was an old version. | Renamed it to `Valid number`, then saved. Always check for a red error bar after clicking Save. |
-| Phase 2: a valid subject (`[REQ-1001] …`) was logged as Needs review. | The formulas were pasted straight into the Compose **Inputs** box as plain text, so the step output was the formula's text, not its result. The run showed the formula itself under Outputs. | Clear Inputs, click **fx**, paste the formula into the expression window, then **Add**. A working formula shows as a coloured token, not plain text. |
-| Phase 2: run succeeded, but no task was created. The run showed a **For each** with nothing run inside. | In Create task, RequestNumber was picked from **Get items** (a list), so the designer wrapped Create task in a For each loop. Get items found nothing, so the loop ran zero times. | Use **Outputs** under the RequestNumber Compose step (purple icon), not a field from Get items (teal SharePoint icon). Moved Create task out of the loop and deleted the empty For each. |
-| Phase 3: alert email lines ran together and the run link wasn't clickable. | The body was typed as plain lines, and the email is sent as HTML, which ignores plain line breaks. | Body is one **fx** expression that uses `<br>` for new lines and an `<a href>` link. See flow-design.md. |
-| Phase 3 retest: "Create_task failed … duplicate values were found in the following field(s): [SenderEmail]". | SenderEmail had **Enforce unique values** on by mistake, so a second task from the same sender was refused. | SupportTasks > SenderEmail > Column settings > Edit > More options: turn off **Enforce unique values**. Then **Resubmit** the failed run. Only RequestNumber should be unique. |
-| Phase 5: reading the exported flow showed it didn't match the design. RunLink in RequestLog held formula text, the Teams condition was "is equal to REQ-0000", Log failed used "failed" in lowercase, Log needs review had no RunLink, and the alert subject lacked "ALERT: ". | Small slips while building in the designer (RunLinkTry pasted without **fx**, wrong operator picked). The designer doesn't warn about any of these. | Fixed each one in the designer. Retested with `[REQ-1006]` and `REQ need help`: links in RequestLog start with `https://`, and Teams posted for REQ-1006. Lesson: read the exported definition after building, because it shows exactly what was saved. |
+| Problem | Check first |
+|---|---|
+| No task was created | Does the subject contain `REQ-` and exactly 4 digits, such as `[REQ-1001]`? Is the `Email to Task` flow **On**? Look in the `RequestLog` list: the email may be logged as Needs review or Duplicate. |
+| Alert received (`ALERT: Support tracker failed`) | Click **Open the failed run** in the alert, then find the step marked in red. The failure is also logged in `RequestLog` as Failed. |
+| Connection error | In Power Automate, go to **Data > Connections**, fix or reconnect the connection, then open the failed run and click **Resubmit**. |
+| "Did not respond" alert (`ALERT: Support tracker did not respond`) | Is `Email to Task` **On**? Is its Outlook connection working? Check its run history for the `[REQ-0000] Health check` email. |
+| `ALERT: Health check flow failed` | The health check itself broke. Open `Daily Health Check` > run history, and find the step marked in red. |
+| A real request was logged as Duplicate | Was the request number reused by mistake? Ask the sender to resend with a new number. |
+| Two tasks with the same number | This shouldn't be possible: the `RequestNumber` column must have **Enforce unique values** on. Check the column settings. |
+
+## Who owns what
+
+| Item | Owner in this demo |
+|---|---|
+| `Email to Task` and `Daily Health Check` flows | The demo work account that built them |
+| Outlook, SharePoint and Teams connections | The same account. The flows run as this account. |
+| Alerts and Teams messages | Sent to the same account's mailbox and Teams chat |
+| `Support Tracker Demo` site and its lists | The same account, as site owner. The site is private. |
+
+## Handing it over
+
+1. **Add a co-owner to each flow:** open the flow > **Edit** next to **Owners** > add the person. Co-owners can edit the flow, see its runs and fix connections.
+2. **Add them to the site:** `Support Tracker Demo` > **Settings > Site permissions**, and add them as an owner or member.
+3. **Change who gets alerts:** edit the **To** box in `Send alert`, `Send no response alert` and `Send health check alert`, and the Teams **Recipient** in both Teams steps.
+4. **Before the old owner's account is removed,** have the new owner create their own connections and switch each step to them. Otherwise the flows stop when the account goes.
+
+**In a real company,** don't run this on a personal account. Use a shared mailbox for incoming requests, and a company-owned account to own the flows, connections and alerts, so nothing breaks when one person leaves.
