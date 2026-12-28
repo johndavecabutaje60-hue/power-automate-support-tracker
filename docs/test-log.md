@@ -11,8 +11,8 @@ Results are recorded only after a test has actually been run. Evidence is a scre
 | 5 | Send `[REQ-12345] Too many digits` | No task, logged as Needs review | Passed (27 Dec 2026) | User checked: no new task (no REQ-1234 either), Needs review row in RequestLog. |
 | 6 | In the create task step, temporarily enter `DoesNotExist` as the list name, then send `[REQ-1002] Forced failure` | Alert received, run shows Failed, no task | Passed (28 Dec 2026) | User checked: alert email arrived with time, failed step (`Valid_Number`) and run link; the link opened the failed run; run history shows Failed; no REQ-1002 task; Failed row in RequestLog. The alert's lines ran together and the link wasn't clickable, fixed afterwards. |
 | 7 | Turn off `Email to Task` and run the health check | "Did not respond" alert received | Passed (28 Dec 2026) | User received "ALERT: Support tracker did not respond". The health check's Delay was set to 5 minutes for testing. Healthy check first (main flow on): REQ-0000 task created, Created row logged, no Teams message, no alert, run Succeeded. |
-| 8 | Quickly send two emails with `[REQ-1003]` | Exactly one task | Not run | |
-| 9 | Open the lists with an account that has no access | Access denied | Not run | |
+| 8 | Quickly send two emails with `[REQ-1003]` | Exactly one task | Passed (28 Dec 2026) | Two `[REQ-1003] Wifi down` emails sent back to back. User checked: exactly one REQ-1003 task, one Created and one Duplicate row in RequestLog. |
+| 9 | Open the lists with an account that has no access | Access denied | Passed (28 Dec 2026) | Made-up test user "Test Outsider" (Business Basic licence, not a site member) opened the SupportTasks list address in a private window. SharePoint showed "You need permission to access this site". |
 
 After tests 6 and 7, restore the correct list, turn the flow back on and repeat test 1 with a new number.
 
