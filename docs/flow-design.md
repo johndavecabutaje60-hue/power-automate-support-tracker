@@ -94,7 +94,31 @@ Every formula is entered with **fx** (the expression window), never pasted strai
 | Notify created | `New task created: ` + RequestNumber Outputs + ` - ` + Create task's Link to item |
 | Notify needs review | `An email needs review. Check the request log.` |
 
+### Catch scope (Phase 3)
+
+Runs after **Try** only when Try **has failed** or **has timed out** (not "is successful").
+
+```text
+Catch (Scope)
+├─ FailedSteps   (Filter array)
+├─ RunLink       (Compose)
+├─ Send alert    (Office 365 Outlook, Send an email V2)
+├─ Log failed    (SharePoint Create item, RequestLog)
+└─ Terminate     (Status: Failed)
+```
+
+| Step | Setting |
+|---|---|
+| FailedSteps | From: `result('Try')`. Filter: `item()?['status']` is equal to `Failed` |
+| RunLink | Same expression as RunLinkTry |
+| Send alert | To: the flow owner's work address. Subject: `ALERT: Support tracker failed` (must never contain "REQ"). Body (fx): `concat('Time: ', utcNow(), '<br>Failed step: ', first(body('FailedSteps'))?['name'], '<br>Run link: <a href="', outputs('RunLink'), '">Open the failed run</a>')` |
+| Log failed | Title `Flow failed`, Outcome `Failed`, RunLink = RunLink Outputs. Run after: is successful, has failed, has timed out |
+| Terminate | Status Failed. Run after: all four options |
+
+`result('Try')` only lists the top-level steps in Try. A failure deep inside a condition is reported as the condition's name (for example `Valid_Number`). The run link shows the exact step.
+
+The run link format was checked on a real alert: it opens the failed run.
+
 ### Still to add
 
-- Phase 3: `Catch` scope (alert email, Failed log row, Terminate).
 - Phase 4: skip the Teams message for `REQ-0000` health check emails.
