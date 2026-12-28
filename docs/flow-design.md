@@ -119,6 +119,35 @@ Catch (Scope)
 
 The run link format was checked on a real alert: it opens the failed run.
 
-### Still to add
+### Health check exception (Phase 4)
 
-- Phase 4: skip the Teams message for `REQ-0000` health check emails.
+Under IsNew → True, **Notify created** sits inside a condition, `Not health check`: RequestNumber Outputs **is not equal to** `REQ-0000`. The daily health check email still gets logged, but it doesn't post in Teams.
+
+## `Daily Health Check`
+
+Scheduled cloud flow, built under **My flows**. It was started as an automated flow with the trigger skipped, then given a Recurrence trigger, because the Create page didn't offer "Scheduled cloud flow".
+
+```text
+Recurrence (every 1 day)
+├─ StartTime     (Compose: utcNow(), entered with fx)
+├─ Try (Scope)
+│  ├─ Send test email   (Outlook, to the monitored inbox, subject [REQ-0000] Health check)
+│  ├─ Delay             (60 minutes)
+│  ├─ Get items         (SharePoint, RequestLog)
+│  └─ Nothing logged    (Condition: empty(outputs('Get_items')?['body/value']) is equal to true)
+│     ├─ True
+│     │  └─ Send no response alert  (subject: ALERT: Support tracker did not respond)
+│     └─ False (nothing: the main flow answered)
+└─ Catch (Scope, runs after Try has failed or timed out)
+   ├─ Send health check alert  (subject: ALERT: Health check flow failed)
+   └─ Terminate                (Status: Failed)
+```
+
+| Step | Setting |
+|---|---|
+| Get items, Filter Query | `RequestNumber eq 'REQ-0000' and Created ge '` + StartTime Outputs + `'` |
+| Delay | 60 minutes in normal use. It was set to 5 minutes only while running test 7, then set back. |
+
+The first run creates one `REQ-0000` task (Created). Every later run is logged as Duplicate, which also proves duplicate blocking still works.
+
+`[REQ-0000] Health check` is the only email this project sends with "REQ" in the subject. Every alert subject starts with `ALERT:` and never contains "REQ", so alerts can't start the main flow.
