@@ -4,7 +4,7 @@ A Power Automate sample project by John Dave Cabutaje.
 
 **Goal:** One Outlook email creates one SharePoint task. A duplicate never creates a second task. A failed run always sends an alert.
 
-**Status:** Phases 0 to 7 done (both flows built under My flows, since Solutions aren't available; exported as packages into src/flows with private details replaced; all 9 tests passed; README, troubleshooting guide and redacted screenshots done; screen recording skipped). Phase 8 (Power BI) is optional. Pushed to GitHub (public) on 28 December 2026 as power-automate-support-tracker, with a README cover page, description and topics. Update this line as phases are finished.
+**Status:** Phases 0 to 7 done (both flows built under My flows, since Solutions aren't available; exported as packages into src/flows with private details replaced; all 9 tests passed; README, troubleshooting guide and redacted screenshots done; screen recording skipped). Phase 8 (Power BI) done on 29 December 2026: report built in Power BI Desktop, accuracy check passed (6 flow-created tasks, 6 Created log rows); the .pbix stays off GitHub because it holds real list data. Pushed to GitHub (public) on 28 December 2026 as power-automate-support-tracker, with a README cover page, description and topics. Update this line as phases are finished.
 
 ---
 

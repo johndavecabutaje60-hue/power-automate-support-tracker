@@ -7,6 +7,7 @@
   <img alt="SharePoint" src="https://img.shields.io/badge/SharePoint-lists-038387?style=for-the-badge">
   <img alt="Outlook" src="https://img.shields.io/badge/Outlook-trigger_%26_alerts-0078D4?style=for-the-badge">
   <img alt="Teams" src="https://img.shields.io/badge/Teams-notifications-5B5FC7?style=for-the-badge">
+  <img alt="Power BI" src="https://img.shields.io/badge/Power_BI-report-F2C811?style=for-the-badge">
 </p>
 <p align="center">
   <img alt="Tests: 9 of 9 passed" src="https://img.shields.io/badge/tests-9%2F9_passed-2EA043?style=flat-square">
@@ -23,6 +24,7 @@
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="#built-in-safety">Built-in safety</a> &nbsp;·&nbsp;
   <a href="#test-results">Test results</a> &nbsp;·&nbsp;
+  <a href="#power-bi-report">Report</a> &nbsp;·&nbsp;
   <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
   <a href="#whats-inside">What's inside</a>
 </p>
@@ -226,6 +228,16 @@ Every test was run for real, with fictional emails. Full details and retests are
 | 8 | Two `[REQ-1003]` emails back to back | Exactly one task, even at the same moment | ✅ |
 | 9 | An account without access opens the lists | Access refused | ✅ |
 
+<a id="power-bi-report"></a>
+
+## 📊 Power BI report
+
+A one-page report in Power BI Desktop reads both lists and shows open, overdue and completed tasks, plus every email by outcome.
+
+<img src="docs/screenshots/power-bi-report.png" alt="Power BI report: task cards, emails by outcome, and the accuracy check" width="800">
+
+**Accuracy check: passed.** Every task the flow creates should have exactly one `Created` row in the log. The report puts both numbers side by side: **6 flow-created tasks** and **6 Created log rows**. The measures, the connection steps and how each number ties back to the tests are in [docs/power-bi.md](docs/power-bi.md).
+
 <a id="screenshots"></a>
 
 ## 📸 Screenshots
@@ -285,6 +297,7 @@ Every problem met along the way is written up with its cause and fix in [docs/bu
 | **Office 365 Outlook** | The trigger (new email), the health check email and the alerts |
 | **SharePoint Online** | The `SupportTasks` and `RequestLog` lists, on a private team site |
 | **Microsoft Teams** | Flow bot messages for new tasks and emails that need review |
+| **Power BI Desktop** | The report on both lists, with the accuracy check |
 | **Microsoft 365 Business Basic** | Standard connectors only, with no premium licence |
 | **Git + VS Code** | Docs, test log, exported flow definitions |
 
@@ -299,6 +312,7 @@ power-automate-support-tracker/
 │   ├── flow-design.md         every step and expression of both flows
 │   ├── list-schema.md         the two SharePoint lists and their columns
 │   ├── test-log.md            test results and retests
+│   ├── power-bi.md            the report: measures, connection, accuracy check
 │   ├── troubleshooting.md     one-page guide: what to check, who owns what, handover
 │   ├── build-issues.md        problems found while building, and the lessons
 │   ├── screenshots/           redacted proof
@@ -322,5 +336,5 @@ Want to try it in your own Microsoft 365 tenant? [src/flows/README.md](src/flows
 
 <p align="center">
   <sub>Sample project using fictional data. It has not been used with real clients or health information.</sub><br>
-  <sub>Built by <a href="https://github.com/johndavecabutaje60-hue">John Dave Cabutaje</a> with Power Automate, SharePoint, Outlook and Teams.</sub>
+  <sub>Built by <a href="https://github.com/johndavecabutaje60-hue">John Dave Cabutaje</a> with Power Automate, SharePoint, Outlook, Teams and Power BI.</sub>
 </p>

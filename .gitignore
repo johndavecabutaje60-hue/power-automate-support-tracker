@@ -1,3 +1,5 @@
 exports/
 .env
 *.zip
+*.pbix
+*.pbit
